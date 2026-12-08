@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AQ-10 Autism Screening</title>
+<meta name="claude:search" content="A ten-statement autism screening questionnaire, the AQ-10 for adults. You fill in one of four agree-or-disagree bubbles per statement and get a score out of 10 with the referral threshold of 6 marked. It looks like a paper multiple-choice answer sheet in rose ink and pencil graphite. Also called an autism quiz, autism spectrum quotient test or AQ test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Layout: a paper optical-mark answer sheet. One ruled row per statement,
+       timing marks down the left edge, pill bubbles filled in pencil graphite. */
+    --paper: #fdfafa;
+    --band: #f8ebee;
+    --rule: #e3b9c5;
+    --form: #a8324f;
+    --graphite: #26282d;
+    --muted: #5f636b;
+    --mark-text: #fdfafa;
+    --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Atkinson Hyperlegible", Verdana, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #19171a;
+      --band: #231d21;
+      --rule: #55323e;
+      --form: #f09ab3;
+      --graphite: #ece8ea;
+      --muted: #aaa4a8;
+      --mark-text: #19171a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #19171a;
+    --band: #231d21;
+    --rule: #55323e;
+    --form: #f09ab3;
+    --graphite: #ece8ea;
+    --muted: #aaa4a8;
+    --mark-text: #19171a;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--graphite);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
+  ol { list-style: none; }
+
+  .page {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  /* ---------- Masthead ---------- */
+  .masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: end;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--form);
+  }
+  @media (min-width: 760px) {
+    .masthead { grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); gap: 2.5rem; }
+  }
+  .label {
+    font-family: var(--font-display);
+    font-stretch: 68%;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--form);
+  }
+  h1 { display: flex; flex-direction: column; gap: 0.5rem; }
+  h1 .code {
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 800;
+    font-size: clamp(5rem, 19vw, 10.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.015em;
+    color: var(--form);
+    margin: 0.5rem 0 0 -0.04em;
+  }
+  h1 .name {
+    font-family: var(--font-display);
+    font-stretch: 100%;
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .formbox {
+    border: 1.5px solid var(--form);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .formbox > div {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.45rem 0.75rem;
+    align-items: baseline;
+  }
+  .formbox > div + div { border-top: 1px solid var(--rule); }
+  .formbox dd { font-size: 0.9375rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+
+  .lede { max-width: 65ch; font-size: 1.125rem; }
+
+  main { display: flex; flex-direction: column; gap: 2.75rem; }
+  #detail { display: flex; flex-direction: column; gap: 1rem; }
+
+  /* ---------- Answer sheet ---------- */
+  form { display: flex; flex-direction: column; gap: 0.75rem; }
+  .instruction { color: var(--muted); max-width: 65ch; }
+  .sheet { border-top: 2px solid var(--form); }
+  .item {
+    display: grid;
+    grid-template-columns: 0.625rem 2.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.75rem;
+    align-items: start;
+    padding: 1.1rem 0.75rem 1.1rem 0;
+    border-bottom: 1px solid var(--rule);
+    scroll-margin: 1rem 0 6rem;
+  }
+  .item:nth-child(odd) { background: var(--band); }
+  .tick {
+    width: 0.625rem;
+    height: 1.75rem;
+    border: 1.5px solid var(--graphite);
+    border-left: 0;
+    margin-top: 0.1rem;
+    transition: background-color 120ms;
+  }
+  .item.answered .tick { background: var(--graphite); }
+  .item.missing .tick { border-color: var(--form); background: var(--form); }
+  .num {
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--form);
+    font-variant-numeric: tabular-nums;
+  }
+  .stmt { font-size: 1.125rem; line-height: 1.4; max-width: 46ch; align-self: center; }
+  .opts {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .opt { position: relative; display: block; cursor: pointer; }
+  .opt input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.125rem;
+    padding: 0.35rem 0.3rem;
+    border: 1.5px solid var(--form);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--form);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    text-align: center;
+    transition: background-color 120ms, color 120ms, border-color 120ms;
+  }
+  .opt:hover .bubble { border-color: var(--graphite); color: var(--graphite); }
+  .opt input:checked + .bubble,
+  .cell.on,
+  .pt.on {
+    background: repeating-linear-gradient(115deg,
+      var(--graphite) 0 3px,
+      color-mix(in srgb, var(--graphite) 84%, var(--paper)) 3px 4px);
+    border-color: var(--graphite);
+    color: var(--mark-text);
+  }
+  .opt input:focus-visible + .bubble { outline: 3px solid var(--graphite); outline-offset: 2px; }
+
+  @media (max-width: 379px) {
+    .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bubble { flex-direction: row; gap: 0.25em; min-height: 2.75rem; }
+  }
+  @media (min-width: 880px) {
+    .item {
+      grid-template-columns: 0.625rem 2.5rem minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 1rem;
+    }
+    .tick { margin-top: 0; }
+    .opts { grid-column: auto; grid-template-columns: repeat(4, 6.5rem); gap: 0.5rem; }
+  }
+
+  /* ---------- Sticky action bar ---------- */
+  .bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 0.75rem 0;
+    margin-top: -0.75rem;
+    background: var(--paper);
+    border-top: 2px solid var(--graphite);
+  }
+  .status { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+  .count { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hint { font-size: 0.9375rem; color: var(--form); }
+  .hint:empty { display: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  button {
+    font-family: var(--font-display);
+    font-stretch: 75%;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.1rem;
+    border-radius: 3px;
+    white-space: nowrap;
+    border: 1.5px solid var(--graphite);
+    background: var(--paper);
+    color: var(--graphite);
+    cursor: pointer;
+  }
+  button.primary { background: var(--graphite); color: var(--mark-text); }
+  button:hover { border-color: var(--form); }
+  button.primary:hover { background: var(--form); }
+  button:focus-visible { outline: 3px solid var(--form); outline-offset: 2px; }
+
+  /* ---------- Result ---------- */
+  section { display: flex; flex-direction: column; gap: 1.25rem; scroll-margin-top: 1rem; }
+  h2 {
+    font-family: var(--font-display);
+    font-stretch: 68%;
+    font-weight: 800;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--form);
+  }
+  h2:focus { outline: none; }
+  .scorecard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 700px) {
+    .scorecard { grid-template-columns: auto minmax(0, 1fr); }
+  }
+  .big {
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 800;
+    font-size: clamp(5.5rem, 18vw, 9rem);
+    line-height: 0.85;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .big small { font-size: 0.28em; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+  .gauge { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+  .zones, .scale {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    font-variant-numeric: tabular-nums;
+  }
+  .zones span { font-size: 0.8125rem; line-height: 1.25; color: var(--muted); padding-bottom: 0.3rem; }
+  .zones .below { grid-column: 1 / 6; }
+  .zones .above {
+    grid-column: 6 / 11;
+    color: var(--form);
+    font-weight: 700;
+    border-left: 3px solid var(--form);
+    padding-left: 0.4rem;
+  }
+  .cells { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+  .cell { height: 2.25rem; border: 1.5px solid var(--graphite); border-radius: 999px; }
+  .scale span { text-align: center; font-size: 0.8125rem; color: var(--muted); }
+  .verdict { display: flex; flex-direction: column; gap: 0.6rem; max-width: 65ch; }
+  .verdict h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.25; text-wrap: balance; }
+
+  .breakdown { border-top: 1px solid var(--rule); }
+  .breakdown li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    gap: 0.2rem 0.75rem;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .breakdown .num { font-size: 1.375rem; }
+  .breakdown .what { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+  .breakdown .meta { font-size: 0.875rem; color: var(--muted); }
+  .pt {
+    width: 3.25rem;
+    padding: 0.15rem 0;
+    border: 1.5px solid var(--graphite);
+    border-radius: 999px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .key { color: var(--muted); max-width: 65ch; font-size: 0.9375rem; }
+  #copy-box {
+    width: 100%;
+    min-height: 12rem;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    padding: 0.75rem;
+    background: var(--band);
+    color: var(--graphite);
+    border: 1.5px solid var(--form);
+    border-radius: 3px;
+  }
+  [hidden] { display: none !important; }
+
+  /* ---------- Notes and footer ---------- */
+  .notes .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem 2rem; }
+  .notes .cols > div { display: flex; flex-direction: column; gap: 0.4rem; }
+  .notes p { font-size: 1rem; }
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    max-width: 75ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="ident">
+      <p class="label">Adult screening questionnaire</p>
+      <h1><span class="code">AQ-10</span><span class="name">Autism Spectrum Quotient, short form</span></h1>
+    </div>
+    <dl class="formbox">
+      <div><dt class="label">For</dt><dd>Adults aged 16 and over</dd></div>
+      <div><dt class="label">Length</dt><dd>10 statements, about 2 minutes</dd></div>
+      <div><dt class="label">Score</dt><dd>0 to 10, threshold at 6</dd></div>
+      <div><dt class="label">Tells you</dt><dd>Whether a full assessment is worth asking for</dd></div>
+    </dl>
+  </header>
+
+  <p class="lede">Ten statements about how you notice things, switch focus and read other people. Mark how far you agree with each one and you get a score out of 10. Clinicians use these same ten to decide who should be offered a full autism assessment. The score can't tell you whether you're autistic.</p>
+
+  <main>
+
+    <form id="sheet-form" novalidate>
+      <p class="instruction">Fill in one bubble per statement. Go with your first reaction; no answer is the right one.</p>
+      <div class="sheet" id="sheet"></div>
+      <div class="bar">
+        <div class="status" aria-live="polite">
+          <span class="count" id="count">0 of 10 answered</span>
+          <span class="hint" id="hint"></span>
+        </div>
+        <button type="submit" class="primary" id="score">Score my answers</button>
+      </div>
+    </form>
+
+    <section id="result" aria-labelledby="result-h">
+      <h2 id="result-h" tabindex="-1">Your score</h2>
+      <div class="scorecard">
+        <div class="big" id="big" aria-live="polite"><span id="big-n">–</span><small>/ 10</small></div>
+        <div class="gauge" aria-hidden="true">
+          <div class="zones">
+            <span class="below">0 to 5: under the threshold</span>
+            <span class="above">6 to 10: consider referral</span>
+          </div>
+          <div class="cells" id="cells"></div>
+          <div class="scale" id="scale"></div>
+        </div>
+      </div>
+      <div class="verdict" id="verdict">
+        <h3>Not scored yet</h3>
+        <p>Answer all ten statements, then press Score my answers. A score of 6 or more is the point where UK guidance says to consider referral for a full assessment.</p>
+      </div>
+      <div id="detail" hidden>
+        <ol class="breakdown" id="breakdown"></ol>
+        <p class="key">Statements 1, 7, 8 and 10 score a point when you agree. The other six score a point when you disagree. Choosing Definitely over Slightly doesn't change the score.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="copy" hidden>Copy result as text</button>
+        <button type="button" id="clear">Clear answers</button>
+      </div>
+      <p class="hint" id="copy-hint" aria-live="polite"></p>
+      <textarea id="copy-box" readonly hidden aria-label="Your result as text"></textarea>
+    </section>
+
+    <section class="notes" aria-labelledby="notes-h">
+      <h2 id="notes-h">How far to trust it</h2>
+      <div class="cols">
+        <div>
+          <p class="label">Where it comes from</p>
+          <p>Carrie Allison, Bonnie Auyeung and Simon Baron-Cohen at Cambridge's Autism Research Centre cut the 50-item Autism Spectrum Quotient down to these ten in 2012. NICE recommends it to UK clinicians for adults without a moderate or severe learning disability.</p>
+        </div>
+        <div>
+          <p class="label">How accurate it is</p>
+          <p>In the 2012 study a cut-off of 6 picked up 88% of autistic adults and cleared 91% of non-autistic adults. Later research on people already referred to clinics found it much weaker at predicting who ends up diagnosed. Anxiety, ADHD and other conditions can raise a score too.</p>
+        </div>
+        <div>
+          <p class="label">What happens to your answers</p>
+          <p>They stay in this page. Nothing is sent anywhere or saved, so reloading clears them. Use Copy result as text if you want to keep a record or show a doctor.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    AQ-10 (Adult). Allison C, Auyeung B, Baron-Cohen S (2012). Toward brief "red flags" for autism screening. <i>Journal of the American Academy of Child and Adolescent Psychiatry</i> 51(2): 202&ndash;212. Questionnaire &copy; SBC/ARC, Autism Research Centre, University of Cambridge. Referral threshold from NICE clinical guideline CG142.
+  </footer>
+</div>
+
+<script>
+  const OPTIONS = ["Definitely agree", "Slightly agree", "Slightly disagree", "Definitely disagree"];
+
+  // AQ-10 (Adult). `key` is the direction that scores a point.
+  const ITEMS = [
+    { text: "I often notice small sounds when others do not.", key: "agree", area: "Attention to detail" },
+    { text: "I usually concentrate more on the whole picture, rather than the small details.", key: "disagree", area: "Attention to detail" },
+    { text: "I find it easy to do more than one thing at once.", key: "disagree", area: "Attention switching" },
+    { text: "If there is an interruption, I can switch back to what I was doing very quickly.", key: "disagree", area: "Attention switching" },
+    { text: "I find it easy to ‘read between the lines’ when someone is talking to me.", key: "disagree", area: "Communication" },
+    { text: "I know how to tell if someone listening to me is getting bored.", key: "disagree", area: "Communication" },
+    { text: "When I’m reading a story I find it difficult to work out the characters’ intentions.", key: "agree", area: "Imagination" },
+    { text: "I like to collect information about categories of things (e.g. types of car, types of bird, types of train, types of plant, etc.).", key: "agree", area: "Imagination" },
+    { text: "I find it easy to work out what someone is thinking or feeling just by looking at their face.", key: "disagree", area: "Social skills" },
+    { text: "I find it difficult to work out people’s intentions.", key: "agree", area: "Social skills" }
+  ];
+  const THRESHOLD = 6;
+
+  // Pure scoring: answers are option indexes 0..3 (0 and 1 agree, 2 and 3 disagree).
+  function scoreAnswers(answers) {
+    const points = ITEMS.map((item, i) => {
+      const a = answers[i];
+      if (a === null || a === undefined) return 0;
+      const agreed = a < 2;
+      return (item.key === "agree") === agreed ? 1 : 0;
+    });
+    return { points, total: points.reduce((s, p) => s + p, 0) };
+  }
+
+  const state = { answers: ITEMS.map(() => null), scored: false };
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function renderSheet() {
+    $("sheet").innerHTML = ITEMS.map((item, i) => {
+      const n = i + 1;
+      const opts = OPTIONS.map((label, o) => {
+        const [first, second] = label.split(" ");
+        return `<label class="opt"><input type="radio" name="q${n}" id="q${n}-o${o + 1}" value="${o}"><span class="bubble"><span>${first}</span><span>${second}</span></span></label>`;
+      }).join("");
+      return `<div class="item" id="item-${n}" role="radiogroup" aria-labelledby="stmt-${n}">
+        <span class="tick" aria-hidden="true"></span>
+        <span class="num" aria-hidden="true">${pad(n)}</span>
+        <p class="stmt" id="stmt-${n}">${item.text}</p>
+        <div class="opts">${opts}</div>
+      </div>`;
+    }).join("");
+    $("cells").innerHTML = ITEMS.map(() => `<span class="cell"></span>`).join("");
+    $("scale").innerHTML = ITEMS.map((_, i) => `<span>${i + 1}</span>`).join("");
+  }
+
+  function firstMissing() { return state.answers.findIndex(a => a === null); }
+
+  function sync() {
+    const answered = state.answers.filter(a => a !== null).length;
+    ITEMS.forEach((_, i) => {
+      const el = $(`item-${i + 1}`);
+      const a = state.answers[i];
+      el.classList.toggle("answered", a !== null);
+      if (a !== null) el.classList.remove("missing");
+      el.querySelectorAll("input").forEach((input, o) => { input.checked = a === o; });
+    });
+    $("count").textContent = `${answered} of ${ITEMS.length} answered`;
+    if (answered === ITEMS.length) $("hint").textContent = "";
+    if (answered < ITEMS.length) state.scored = false;
+    renderResult();
+  }
+
+  function renderResult() {
+    const cells = $("cells").children;
+    if (!state.scored) {
+      $("big-n").textContent = "–";
+      for (const c of cells) c.classList.remove("on");
+      $("verdict").innerHTML = `<h3>Not scored yet</h3><p>Answer all ten statements, then press Score my answers. A score of 6 or more is the point where UK guidance says to consider referral for a full assessment.</p>`;
+      $("detail").hidden = true;
+      $("copy").hidden = true;
+      $("copy-box").hidden = true;
+      $("copy-hint").textContent = "";
+      return;
+    }
+    const { points, total } = scoreAnswers(state.answers);
+    $("big-n").textContent = total;
+    [...cells].forEach((c, i) => c.classList.toggle("on", i < total));
+    $("verdict").innerHTML = total >= THRESHOLD
+      ? `<h3>${total} out of 10. At or above the threshold of 6.</h3>
+         <p>NICE guidance says a score of 6 or more is the point to consider referral for a full autism assessment. That is all the number means. It counts traits; a diagnosis takes a clinician, your history and far more than ten statements.</p>
+         <p>If this matches how you have long felt, take the result to a GP or another doctor who can refer you, along with a few real examples from your own life.</p>`
+      : `<h3>${total} out of 10. Below the threshold of 6.</h3>
+         <p>On this questionnaire you are under the point where referral is usually suggested. Ten statements miss people, particularly women and anyone practised at masking.</p>
+         <p>If you still recognise yourself in autistic people's accounts of their lives, that is reason enough to talk to a doctor. A low score here does not settle the question.</p>`;
+    $("breakdown").innerHTML = ITEMS.map((item, i) => `<li>
+        <span class="num" aria-hidden="true">${pad(i + 1)}</span>
+        <span class="what"><span>${item.text}</span><span class="meta">${item.area} &middot; You said: ${OPTIONS[state.answers[i]]}</span></span>
+        <span class="pt${points[i] ? " on" : ""}" aria-label="${points[i]} point${points[i] === 1 ? "" : "s"}">${points[i]}</span>
+      </li>`).join("");
+    $("detail").hidden = false;
+    $("copy").hidden = false;
+    $("copy-box").hidden = true;
+    $("copy-hint").textContent = "";
+  }
+
+  function resultText() {
+    const { points, total } = scoreAnswers(state.answers);
+    const date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    const lines = ITEMS.map((item, i) => `${i + 1}. ${item.text} ${OPTIONS[state.answers[i]]} (${points[i]})`);
+    return [
+      `AQ-10 (Adult) self-completed screen, ${date}`,
+      `Score: ${total} out of 10. Referral threshold: ${THRESHOLD} or more.`,
+      "",
+      ...lines,
+      "",
+      "Source: Allison, Auyeung & Baron-Cohen (2012). A screening result, not a diagnosis."
+    ].join("\n");
+  }
+
+  function start(saved) {
+    if (saved && Array.isArray(saved.answers) && saved.answers.length === ITEMS.length) {
+      state.answers = saved.answers.map(a => (Number.isInteger(a) && a >= 0 && a <= 3 ? a : null));
+      state.scored = !!saved.scored && firstMissing() === -1;
+    }
+    renderSheet();
+    sync();
+
+    $("sheet").addEventListener("change", e => {
+      const input = e.target.closest("input[type=radio]");
+      if (!input) return;
+      state.answers[Number(input.name.slice(1)) - 1] = Number(input.value);
+      sync();
+    });
+
+    $("sheet-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const missing = firstMissing();
+      if (missing !== -1) {
+        const left = state.answers.filter(a => a === null).length;
+        state.answers.forEach((a, i) => $(`item-${i + 1}`).classList.toggle("missing", a === null));
+        $("hint").textContent = left === 1
+          ? `Statement ${missing + 1} still needs an answer.`
+          : `${left} statements still need an answer, starting with ${missing + 1}.`;
+        const row = $(`item-${missing + 1}`);
+        row.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+        row.querySelector("input").focus({ preventScroll: true });
+        return;
+      }
+      state.scored = true;
+      renderResult();
+      $("result-h").focus({ preventScroll: true });
+      $("result").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    });
+
+    $("clear").addEventListener("click", () => {
+      state.answers = ITEMS.map(() => null);
+      state.scored = false;
+      document.querySelectorAll(".item.missing").forEach(el => el.classList.remove("missing"));
+      $("hint").textContent = "";
+      sync();
+    });
+
+    $("copy").addEventListener("click", async () => {
+      const text = resultText();
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copy-hint").textContent = "Copied. Paste it wherever you want to keep it.";
+      } catch (err) {
+        const box = $("copy-box");
+        box.value = text;
+        box.hidden = false;
+        box.focus();
+        box.select();
+        $("copy-hint").textContent = "Copying is blocked here. The text is selected below, so copy it by hand.";
+      }
+    });
+  }
+
+  // Keep answers across a republish when hosted as a Claude artifact.
+  window.claude?.hot?.snapshot?.(() => ({ answers: state.answers, scored: state.scored }));
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+  else start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
